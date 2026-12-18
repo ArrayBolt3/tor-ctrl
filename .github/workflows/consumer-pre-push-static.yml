@@ -30,4 +30,4 @@ concurrency:
 
 jobs:
   gate:
-    uses: org-ai-assisted/developer-meta-files/.github/workflows/reusable-pre-push-static.yml@master
+    uses: org-ai-assisted/developer-meta-files/.github/workflows/reusable-pre-push-static.yml@ai
