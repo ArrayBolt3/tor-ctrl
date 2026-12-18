@@ -189,7 +189,7 @@ validate_onion(){
   printf "%s\n" "${onion_to_validate}"
 }
 
-# shellcheck disable=SC2317  # reached via 'trap "exit_handler" INT EXIT'
+# shellcheck disable=SC2317
 exit_handler() {
   trap "" EXIT
   if ! test -d "${permanent_onion_save%*/}" ; then

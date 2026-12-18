@@ -28,9 +28,11 @@ source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/get_colors.sh
 ##
 ## This does not reimplement the palette: it still comes from get_colors.sh.
 ## It applies the same tty rule that file applies, to the correct descriptor.
-## Not pushed into get_colors.sh: it gates on fd 2 for the many consumers that
-## write colours to STDERR; gating there on fd 1 too would strip their colours
-## whenever stdout is piped. The correct fd is caller-specific, so gate here.
+##
+## FIXME: Let's make get_colors.sh accept an environment variable stating what
+## file descriptor(s) it should check for TTY-ness. If all of them are not
+## TTYs, it can provide blank color variables. Whatever solution we use, we
+## must not manually change color variables this way, it is too fragile.
 if [ ! -t 1 ]; then
    bold=""
    nocolor=""
@@ -133,7 +135,7 @@ EOF
             printf "%s\n" "${bold}Stream:${nocolor} ${stream_id}, ${bold}Purpose:${nocolor} ${stream_purpose}, ${bold}Client:${nocolor} ${stream_client}${nocolor}"
             printf "%s\n" "${bold}Circuit:${nocolor} ${circuit_id}, ${bold}Purpose:${nocolor} ${circuit_purpose}${nocolor}"
             printf "%s\n" "${bold}"
-            ## style-ok: R-030 -- fixed-width column header for the relay table.
+            ## style-ok: R-030 -- table output.
             printf '%1s. %-40s %-15s %-19s %-4s %9s\n' "n" "Fingerprint" "Address" "Nickname" "Geo" "Bandwidth"
             printf "%s\n" "${bold}------------------------------------------------------------------------------------------------------${nocolor}"
             hop=0
@@ -154,7 +156,7 @@ EOF
               # shellcheck disable=SC2086
               relay_locale="$(tor-ctrl -c "GETINFO ip-to-country/${relay_host}" ${cli_args})"
               relay_locale="$(printf '%s\n' "${relay_locale}" | grep -F -- "250-ip-to-country/${relay_host}=" | sed "s/.*=//;s/\\r//")" || true
-              ## style-ok: R-030 -- fixed-width columns for the relay hop table.
+              ## style-ok: R-030 -- table output.
               printf '%1s. %-40s %-15s %-19s %-4s %9s\n' "${hop}" "${relay_fingerprint}" "${relay_host}" "${relay_nickname}" "(${relay_locale})" "${relay_bandwidth}"
             done
             printf "%s\n" "${bold}------------------------------------------------------------------------------------------------------${nocolor}"
